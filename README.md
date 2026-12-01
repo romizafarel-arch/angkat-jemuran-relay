@@ -129,7 +129,7 @@ File siap pakai (belum diuji dengan layanan aslinya):
 
 - `Dockerfile`: image Node 22 untuk platform apa pun yang menjalankan container.
 - `fly.toml`: ganti `app` dan `ALLOWED_ORIGINS`, lalu `fly launch --no-deploy --copy-config` dan `fly deploy`.
-- `render.yaml`: Blueprint untuk Render. Ganti `ALLOWED_ORIGINS`.
+- `render.yaml`: Blueprint untuk Render. Render menanyakan `ALLOWED_ORIGINS` saat Blueprint dibuat.
 
 Catatan penting:
 

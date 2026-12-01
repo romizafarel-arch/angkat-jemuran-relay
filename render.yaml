@@ -10,5 +10,6 @@ services:
     envVars:
       - key: TRUST_PROXY
         value: "1"
+      # Render menanyakan nilainya saat Blueprint dibuat. Isi alamat situs game, atau kosongkan untuk mengizinkan semua.
       - key: ALLOWED_ORIGINS
-        value: https://ganti-situs-game.netlify.app
+        sync: false
