@@ -164,3 +164,24 @@ test('clientIp trusts X-Forwarded-For only when told to', () => {
   assert.equal(clientIp(req, false), '10.0.0.1');
   assert.equal(clientIp(req, true), '9.9.9.9');
 });
+
+test('remote.js treats a silent phone as released after 3.5 s', async () => {
+  let t = 1_000;
+  const remote = createRemote(`ws://${base}/ws`, { now: () => t });
+  await until(() => remote.code);
+  const p = phone();
+  await p.opened;
+  p.send({ type: 'join_room', code: remote.code });
+  await p.next();
+  p.send({ type: 'input', left: false, right: true, grab: false });
+  await until(() => remote.read(1).right);
+
+  t += 3_000;
+  assert.equal(remote.read(1).right, true, 'inside the heartbeat window');
+  t += 600;
+  assert.equal(remote.read(1).right, false, 'stalled phone must not keep walking');
+
+  p.send({ type: 'input', left: false, right: true, grab: false });
+  await until(() => remote.read(1).right);
+  remote.close();
+});

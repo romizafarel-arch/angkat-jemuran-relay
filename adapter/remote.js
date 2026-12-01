@@ -2,9 +2,12 @@
 // Relay slot N is player N. Inputs are reported as held, edge detection stays with the caller.
 
 const IDLE = Object.freeze({ left: false, right: false, grab: false });
+// The controller repeats its state every 2 s; silence past this means the phone is gone or stalled.
+const STALE_MS = 3500;
 
-export function createRemote(url, { onRoom, onJoin, onLeave, onError, onClose } = {}) {
+export function createRemote(url, { onRoom, onJoin, onLeave, onError, onClose, now = Date.now } = {}) {
   const held = new Map();
+  const seen = new Map();
   const blocked = new Map();
   let code = null;
 
@@ -18,12 +21,15 @@ export function createRemote(url, { onRoom, onJoin, onLeave, onError, onClose } 
       onRoom?.(code);
     } else if (m.type === 'player_joined') {
       held.set(m.slot, IDLE);
+      seen.set(m.slot, now());
       onJoin?.(m.slot);
     } else if (m.type === 'player_left') {
       held.delete(m.slot);
+      seen.delete(m.slot);
       onLeave?.(m.slot);
     } else if (m.type === 'player_input' && held.has(m.slot)) {
       held.set(m.slot, { left: m.left === true, right: m.right === true, grab: m.grab === true });
+      seen.set(m.slot, now());
     } else if (m.type === 'error') {
       onError?.(m.reason);
     }
@@ -38,7 +44,8 @@ export function createRemote(url, { onRoom, onJoin, onLeave, onError, onClose } 
     get code() { return code; },
     connected(slot) { return held.has(slot); },
     read(slot) {
-      const state = held.get(slot) ?? IDLE;
+      const fresh = now() - (seen.get(slot) ?? 0) <= STALE_MS;
+      const state = fresh ? (held.get(slot) ?? IDLE) : IDLE;
       const block = blocked.get(slot);
       if (!block) return { ...state };
       const out = { ...state };

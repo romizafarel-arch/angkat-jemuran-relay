@@ -19,7 +19,7 @@ Controller HP: http://192.168.1.20:8787/   Relay: ws://192.168.1.20:8787/ws
 - WebSocket: `/ws`.
 - Cek hidup: `/healthz`.
 
-Tes: `npm test` (24 tes, `node --test`).
+Tes: `npm test` (25 tes, `node --test`).
 
 ## Tes cepat di WiFi yang sama
 
@@ -106,6 +106,8 @@ latchHeld() {
 - `remote.latch()` mengikuti `latchHeld`: tombol HP yang masih ditahan saat pindah layar tidak memicu aksi sampai dilepas.
 - `remote.connected(slot)` untuk menampilkan status P1 dan P2 di menu.
 - Saat HP terputus atau masuk ulang, keadaan tombolnya kembali kosong.
+- Input HP yang tidak diperbarui lebih dari 3,5 detik dianggap dilepas. Halaman controller mengulang keadaannya tiap 2 detik, jadi HP yang macet tanpa pamit tidak membuat pemain berjalan terus.
+- Delay: pilih region server terdekat (`render.yaml` memakai Singapura). Setelah deploy, ukur dulu sebelum demo.
 - QR dan kode room ditampilkan oleh game sendiri (tombol `H` di Menu, encoder kecil di `src/qr.js`), jadi relay tidak perlu membuat QR.
 
 ## Pengaturan lewat environment
