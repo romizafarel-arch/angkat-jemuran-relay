@@ -51,6 +51,23 @@ Relay ke semua saat room ditutup: `{ "type": "room_closed", "reason": "host_left
 
 Alasan error: `bad_json`, `too_big`, `unknown_type`, `bad_code`, `no_room`, `room_full`, `slot_taken`, `bad_slot`, `already_joined`, `not_joined`, `too_many_rooms`, `rate_limited`.
 
+## Papan skor (hanya versi Worker)
+
+Skor disimpan permanen di Durable Object `Scoreboard` (SQLite), terpisah dari room. Satu baris per permainan. Solo dan Duo tidak pernah dicampur. Peringkat memakai skor terbaik tiap pemain atau pasangan, dan skor sama mendapat peringkat sama.
+
+- `POST /api/score` dengan `{ "mode": "solo" | "duo", "place": "halaman", "names": ["rina"], "score": 300, "wave": 5 }`. Duo memakai dua nama, urutannya bebas. Dibalas `{ "ok": true, "best": 300, "rank": 2, "rankPlace": 1 }`: skor terbaik pemain itu, peringkat di semua tempat, dan peringkat di tempat itu.
+- `GET /api/top?mode=solo&place=gang&limit=10`. `place` opsional (kosong berarti semua tempat), `limit` 1 sampai 50.
+- `GET /api/player?name=rina`: skor terbaik dan peringkat per mode, lalu 100 permainan terakhir (Solo dan Duo).
+
+Aturan:
+
+- Nama 1 sampai 6 karakter: huruf, angka, spasi. Disimpan huruf besar.
+- Gelombang 1 sampai 200. Skor maksimal 700 per gelombang, supaya angka palsu yang mustahil ditolak.
+- Batas per IP: 12 kiriman skor dan 120 baca per menit.
+- Origin mengikuti `ALLOWED_ORIGINS`, sama seperti `/ws`. Origin yang diizinkan mendapat header CORS.
+- Error: `bad_json`, `bad_mode`, `bad_place`, `bad_names`, `bad_score`, `bad_wave`, `too_big`, `rate_limited`, `method`, `not_found`.
+- Tanpa login: siapa pun bisa mengetik nama orang lain, dan skor bisa dikirim lewat skrip. Cukup untuk pameran, tidak untuk hadiah.
+
 ## Aturan keamanan
 
 Semua angka ada di `LIMITS` di `src/relay.js`.

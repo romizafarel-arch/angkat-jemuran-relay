@@ -11,10 +11,19 @@ directory = "../public"
 name = "HUB"
 class_name = "Hub"
 
+# Papan skor terpisah dari room, jadi tabel skornya tidak ikut hilang saat room dimulai ulang.
+[[durable_objects.bindings]]
+name = "SCORES"
+class_name = "Scoreboard"
+
 # Paket gratis hanya boleh Durable Object berbasis SQLite.
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Hub"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Scoreboard"]
 
 [vars]
 # Alamat situs game dan server dev lokal, dipisah koma. Kosong berarti semua origin boleh.
