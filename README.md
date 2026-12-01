@@ -121,7 +121,11 @@ latchHeld() {
 
 Batas per IP: 30 koneksi bersamaan dan 3 room aktif. Angkanya ada di `MAX_PER_IP` (`src/server.js`) dan `roomsPerIp` (`src/relay.js`).
 
-## Deploy ke Cloudflare Workers (belum dilakukan)
+## Deploy ke Cloudflare Workers
+
+Sudah ter-deploy di `https://angkat-jemuran-relay.angkat-jemuran-relay.workers.dev` (WebSocket: `wss://angkat-jemuran-relay.angkat-jemuran-relay.workers.dev/ws`). Subdomain `workers.dev` dipilih otomatis oleh Wrangler dan bisa diganti di dashboard Cloudflare (Workers & Pages, Subdomain); nama Worker diganti lewat `name` di `cloudflare/wrangler.toml`. Alamat yang lebih pendek membuat QR di game lebih kecil dan lebih mudah dipindai. `ALLOWED_ORIGINS` masih kosong (semua origin boleh).
+
+Cek dari luar: delay HP ke host lewat Worker ini terukur median 47 ms (maksimum 78 ms) dari laptop pengembang, tanpa jaringan HP.
 
 Versi Worker memakai protokol dan logika room yang sama (`src/relay.js`), dengan satu Durable Object berbasis SQLite sebagai pengganti satu proses Node. Halaman controller dilayani dari aset Worker, HTTPS dan `wss://` otomatis.
 
