@@ -19,7 +19,7 @@ Controller HP: http://192.168.1.20:8787/   Relay: ws://192.168.1.20:8787/ws
 - WebSocket: `/ws`.
 - Cek hidup: `/healthz`.
 
-Tes: `npm test` (19 tes, `node --test`).
+Tes: `npm test` (24 tes, `node --test`).
 
 ## Tes cepat di WiFi yang sama
 
@@ -106,8 +106,31 @@ latchHeld() {
 - `remote.latch()` mengikuti `latchHeld`: tombol HP yang masih ditahan saat pindah layar tidak memicu aksi sampai dilepas.
 - `remote.connected(slot)` untuk menampilkan status P1 dan P2 di menu.
 - Saat HP terputus atau masuk ulang, keadaan tombolnya kembali kosong.
-- Membuat QR tanpa dependensi butuh encoder sendiri. Itu bagian game (Track A), tidak dibuat di sini.
+- QR dan kode room ditampilkan oleh game sendiri (tombol `H` di Menu, encoder kecil di `src/qr.js`), jadi relay tidak perlu membuat QR.
+
+## Pengaturan lewat environment
+
+| Variabel | Fungsi |
+| --- | --- |
+| `PORT` | Port server. Bawaan 8787. |
+| `HOST` | Alamat dengar. Bawaan `0.0.0.0`. |
+| `ALLOWED_ORIGINS` | Daftar origin browser yang boleh membuka WebSocket, dipisah koma, misalnya `https://situs-game.netlify.app`. Origin relay sendiri selalu boleh. Kosong berarti semua boleh (cocok untuk LAN dan tes). Klien tanpa header Origin tidak diperiksa. |
+| `TRUST_PROXY` | `1` kalau relay ada di belakang proxy tepercaya (Fly, Render), supaya IP klien diambil dari `X-Forwarded-For`. Jangan aktifkan tanpa proxy, karena header itu bisa dipalsukan. |
+
+Batas per IP: 30 koneksi bersamaan dan 3 room aktif. Angkanya ada di `MAX_PER_IP` (`src/server.js`) dan `roomsPerIp` (`src/relay.js`).
 
 ## Deploy (belum dilakukan)
 
-Belum ada deploy dan belum ada akun hosting. Untuk main lewat game di Netlify, relay harus di HTTPS supaya `wss://` dan Wake Lock jalan. Pilihan yang cocok: Fly.io atau Render (layanan Node biasa, HTTPS otomatis, perintah start `npm start`, port dari `PORT`). Login dan pembuatan akun dilakukan pemilik project.
+Belum ada deploy dan belum ada akun hosting. Login dan pembuatan akun dilakukan pemilik project. Game di Netlify memakai HTTPS, jadi relay juga harus HTTPS supaya `wss://` dan Wake Lock jalan.
+
+File siap pakai (belum diuji dengan layanan aslinya):
+
+- `Dockerfile`: image Node 22 untuk platform apa pun yang menjalankan container.
+- `fly.toml`: ganti `app` dan `ALLOWED_ORIGINS`, lalu `fly launch --no-deploy --copy-config` dan `fly deploy`.
+- `render.yaml`: Blueprint untuk Render. Ganti `ALLOWED_ORIGINS`.
+
+Catatan penting:
+
+- Room tinggal di memori satu proses. Jalankan tepat 1 instance. Kalau proses restart atau tidur, semua room hilang dan game harus membuat room baru (`onClose` di `remote.js` memberi tahu game).
+- Layanan gratis yang tidur saat sepi (misalnya paket gratis Render) membuat WebSocket putus. Untuk lomba, pakai paket yang tidak tidur. Cek harga dan batas gratis di halaman resmi saat memilih.
+- Setelah relay hidup, bangun game dengan `VITE_RELAY_URL=wss://domain-relay/ws npm run build`. Di Netlify, isi variabel itu di pengaturan build.

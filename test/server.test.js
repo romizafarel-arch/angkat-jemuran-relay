@@ -1,6 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer } from '../src/server.js';
+import { WebSocket as NodeWs } from 'ws';
+import { clientIp, startServer } from '../src/server.js';
 import { createRemote } from '../adapter/remote.js';
 
 let server;
@@ -111,4 +112,55 @@ test('oversized frames are cut by the transport', async () => {
   await p.opened;
   p.send({ type: 'input', pad: 'x'.repeat(2000) });
   assert.equal(await p.closed, 1009);
+});
+
+const closeCode = (ws) => new Promise((resolve) => ws.on('close', resolve));
+
+test('browser origins outside the allow list are refused; same-host and no-origin pass', async () => {
+  const s = await startServer({ port: 0, host: '127.0.0.1', allowedOrigins: ['https://angkat.netlify.app'] });
+  const url = `ws://127.0.0.1:${s.port}/ws`;
+  try {
+    assert.equal(await closeCode(new NodeWs(url, { origin: 'https://evil.example' })), 1008);
+
+    const good = new NodeWs(url, { origin: 'https://angkat.netlify.app' });
+    await new Promise((resolve) => good.on('open', resolve));
+    good.send(JSON.stringify({ type: 'create_room' }));
+    const reply = JSON.parse(await new Promise((resolve) => good.once('message', resolve)));
+    assert.equal(reply.type, 'room_created');
+    good.close();
+
+    const bare = new NodeWs(url);
+    await new Promise((resolve) => bare.on('open', resolve));
+    bare.close();
+  } finally {
+    await s.close();
+  }
+});
+
+test('connections per IP are capped and freed when sockets close', async () => {
+  const s = await startServer({ port: 0, host: '127.0.0.1', maxPerIp: 2 });
+  const url = `ws://127.0.0.1:${s.port}/ws`;
+  const open = async () => {
+    const ws = new NodeWs(url);
+    await new Promise((resolve) => ws.on('open', resolve));
+    return ws;
+  };
+  try {
+    const a = await open();
+    const b = await open();
+    assert.equal(await closeCode(new NodeWs(url)), 1013);
+    a.close();
+    await closeCode(a);
+    const c = await open();
+    c.close();
+    b.close();
+  } finally {
+    await s.close();
+  }
+});
+
+test('clientIp trusts X-Forwarded-For only when told to', () => {
+  const req = { headers: { 'x-forwarded-for': '9.9.9.9, 10.0.0.1' }, socket: { remoteAddress: '10.0.0.1' } };
+  assert.equal(clientIp(req, false), '10.0.0.1');
+  assert.equal(clientIp(req, true), '9.9.9.9');
 });

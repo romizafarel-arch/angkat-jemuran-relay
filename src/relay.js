@@ -6,6 +6,7 @@ const CODE_RE = /^[A-HJ-NP-Z]{4}$/;
 
 export const LIMITS = {
   maxRooms: 200,
+  roomsPerIp: 3,
   slots: 2,
   maxMessageBytes: 256,
   rateBurst: 60,
@@ -25,6 +26,18 @@ export function normalizeCode(code) {
   if (typeof code !== 'string') return null;
   const up = code.trim().toUpperCase();
   return CODE_RE.test(up) ? up : null;
+}
+
+// Browsers always send Origin on WebSocket upgrades; scripts without one pass.
+// With no allow list set, everything passes (LAN and local tests).
+export function originAllowed(origin, host, allowed = []) {
+  if (!allowed.length || !origin) return true;
+  try {
+    if (new URL(origin).host === host) return true;
+  } catch {
+    return false;
+  }
+  return allowed.includes(origin);
 }
 
 export function parseMessage(raw, maxBytes = LIMITS.maxMessageBytes) {
@@ -91,6 +104,9 @@ export function createRelay({ limits = {}, now = Date.now, rng = randomInt } = {
   function createRoom(c) {
     if (c.role) return fail(c, 'already_joined');
     if (rooms.size >= L.maxRooms) return fail(c, 'too_many_rooms');
+    if (c.ip && [...rooms.values()].filter((r) => r.host.ip === c.ip).length >= L.roomsPerIp) {
+      return fail(c, 'too_many_rooms');
+    }
     let code;
     for (let i = 0; i < 20 && (!code || rooms.has(code)); i++) code = randomCode(rng);
     if (rooms.has(code)) return fail(c, 'too_many_rooms');
@@ -152,8 +168,8 @@ export function createRelay({ limits = {}, now = Date.now, rng = randomInt } = {
   }
 
   return {
-    connect(conn) {
-      const c = { conn, role: null, room: null, slot: 0, closed: false, tokens: L.rateBurst, lastAt: now(), connectedAt: now() };
+    connect(conn, ip = '') {
+      const c = { conn, ip, role: null, room: null, slot: 0, closed: false, tokens: L.rateBurst, lastAt: now(), connectedAt: now() };
       clients.add(c);
       return c;
     },

@@ -1,0 +1,13 @@
+# Room disimpan di memori satu proses, jadi jangan menaikkan jumlah instance di atas 1.
+services:
+  - type: web
+    name: angkat-jemuran-relay
+    runtime: node
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ALLOWED_ORIGINS
+        value: https://ganti-situs-game.netlify.app

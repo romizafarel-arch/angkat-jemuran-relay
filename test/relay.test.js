@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRelay, normalizeCode, parseMessage, randomCode, CODE_ALPHABET } from '../src/relay.js';
+import { createRelay, normalizeCode, originAllowed, parseMessage, randomCode, CODE_ALPHABET } from '../src/relay.js';
 
 function fakeConn() {
   return {
@@ -208,4 +208,28 @@ test('oversized messages are rejected without forwarding', () => {
   say(p, { type: 'input', left: true, pad: 'x'.repeat(300) });
   assert.deepEqual(p.conn.last(), { type: 'error', reason: 'too_big' });
   assert.equal(host.conn.sent.length, before);
+});
+
+test('one IP can host only a few rooms; other IPs are unaffected', () => {
+  const relay = createRelay({ limits: { roomsPerIp: 2 } });
+  const open = (ip) => {
+    const conn = fakeConn();
+    const c = relay.connect(conn, ip);
+    relay.message(c, JSON.stringify({ type: 'create_room' }));
+    return conn.last();
+  };
+  assert.equal(open('1.1.1.1').type, 'room_created');
+  assert.equal(open('1.1.1.1').type, 'room_created');
+  assert.deepEqual(open('1.1.1.1'), { type: 'error', reason: 'too_many_rooms' });
+  assert.equal(open('2.2.2.2').type, 'room_created');
+});
+
+test('originAllowed: open without a list, same host always, otherwise the list', () => {
+  const list = ['https://angkat.netlify.app'];
+  assert.equal(originAllowed('https://evil.example', 'relay.app', []), true);
+  assert.equal(originAllowed(undefined, 'relay.app', list), true);
+  assert.equal(originAllowed('https://relay.app', 'relay.app', list), true);
+  assert.equal(originAllowed('https://angkat.netlify.app', 'relay.app', list), true);
+  assert.equal(originAllowed('https://evil.example', 'relay.app', list), false);
+  assert.equal(originAllowed('not a url', 'relay.app', list), false);
 });
