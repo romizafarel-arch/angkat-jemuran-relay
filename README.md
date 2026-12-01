@@ -123,7 +123,7 @@ Batas per IP: 30 koneksi bersamaan dan 3 room aktif. Angkanya ada di `MAX_PER_IP
 
 ## Deploy ke Cloudflare Workers
 
-Sudah ter-deploy di `https://angkat-jemuran-relay.angkat-jemuran-relay.workers.dev` (WebSocket: `wss://angkat-jemuran-relay.angkat-jemuran-relay.workers.dev/ws`). Subdomain `workers.dev` dipilih otomatis oleh Wrangler dan bisa diganti di dashboard Cloudflare (Workers & Pages, Subdomain); nama Worker diganti lewat `name` di `cloudflare/wrangler.toml`. Alamat yang lebih pendek membuat QR di game lebih kecil dan lebih mudah dipindai. `ALLOWED_ORIGINS` masih kosong (semua origin boleh).
+Sudah ter-deploy di `https://angkat-jemuran-relay.angkat-jemuran-relay.workers.dev` (WebSocket: `wss://angkat-jemuran-relay.angkat-jemuran-relay.workers.dev/ws`). Subdomain `workers.dev` dipilih otomatis oleh Wrangler dan bisa diganti di dashboard Cloudflare (Workers & Pages, Subdomain); nama Worker diganti lewat `name` di `cloudflare/wrangler.toml`. Alamat yang lebih pendek membuat QR di game lebih kecil dan lebih mudah dipindai. `ALLOWED_ORIGINS` di `cloudflare/wrangler.toml` berisi `https://angkat-jemuran.netlify.app` plus `http://localhost:5173` dan `http://localhost:4173` untuk server dev lokal; origin browser lain ditolak 403, klien tanpa header Origin tetap boleh. Halaman controller yang dilayani Worker sendiri selalu lolos (origin sama). Menambah situs game atau domain baru: tambahkan ke daftar itu lalu `npm run cf:deploy`.
 
 Cek dari luar: delay HP ke host lewat Worker ini terukur median 47 ms (maksimum 78 ms) dari laptop pengembang, tanpa jaringan HP.
 
@@ -138,7 +138,7 @@ Langkah (login dan membuat akun dilakukan pemilik project):
 3. `npm run cf:deploy`. Pada deploy pertama Wrangler meminta nama subdomain `workers.dev`. Alamat hasilnya: `https://angkat-jemuran-relay.NAMA.workers.dev`.
 4. Cek `https://alamat/healthz`, lalu bangun game dengan `VITE_RELAY_URL=wss://alamat/ws`.
 
-Uji lokal tanpa akun: `npm run cf:dev` (workerd lokal, port 8787), atau `--port 8799` seperti di bawah. Tes protokol terhadap Worker yang berjalan, dengan satu origin yang diizinkan `https://angkat.netlify.app`:
+Uji lokal tanpa akun: `npm run cf:dev` (workerd lokal, port 8787), atau `--port 8799` seperti di bawah. Tes protokol terhadap Worker yang berjalan. `CF_ORIGIN` adalah satu origin yang diizinkan Worker itu (bawaan `https://angkat.netlify.app`, sesuai perintah `wrangler dev` di bawah; untuk Worker live pakai `https://angkat-jemuran.netlify.app`):
 
 ```
 npx wrangler dev -c cloudflare/wrangler.toml --port 8799 --ip 127.0.0.1 --var ALLOWED_ORIGINS:https://angkat.netlify.app

@@ -17,5 +17,5 @@ tag = "v1"
 new_sqlite_classes = ["Hub"]
 
 [vars]
-# Alamat situs game, dipisah koma. Kosong berarti semua origin boleh.
-ALLOWED_ORIGINS = ""
+# Alamat situs game dan server dev lokal, dipisah koma. Kosong berarti semua origin boleh.
+ALLOWED_ORIGINS = "https://angkat-jemuran.netlify.app,http://localhost:5173,http://localhost:4173"

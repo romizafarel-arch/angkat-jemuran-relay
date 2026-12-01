@@ -4,8 +4,9 @@ import { WebSocket as NodeWs } from 'ws';
 import { createRemote } from '../adapter/remote.js';
 
 // Runs against a live Worker: `CF_URL=http://127.0.0.1:8799 npm run test:cf` (see README).
-// The Worker must allow https://angkat.netlify.app as its only browser origin.
+// CF_ORIGIN is one browser origin the Worker allows (default https://angkat.netlify.app); everything else must be refused.
 const base = process.env.CF_URL?.replace(/\/$/, '');
+const allowedOrigin = process.env.CF_ORIGIN ?? 'https://angkat.netlify.app';
 const skip = base ? false : 'set CF_URL to a running Worker';
 const wsUrl = base?.replace(/^http/, 'ws') + '/ws';
 
@@ -98,7 +99,7 @@ test('browser origins outside the allow list get 403; allowed and absent origins
   bad.terminate();
   assert.equal(status, 403);
 
-  for (const options of [{ origin: 'https://angkat.netlify.app' }, {}]) {
+  for (const options of [{ origin: allowedOrigin }, {}]) {
     const ok = phone(options);
     await ok.opened;
     ok.ws.close();
