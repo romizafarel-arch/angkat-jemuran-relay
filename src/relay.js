@@ -1,4 +1,15 @@
-import { randomBytes, randomInt } from 'node:crypto';
+// Web Crypto only (Node and Workers both have it), so this file runs unchanged on either.
+function randomInt(n) {
+  const buf = new Uint32Array(1);
+  const limit = 2 ** 32 - (2 ** 32 % n);
+  do crypto.getRandomValues(buf); while (buf[0] >= limit);
+  return buf[0] % n;
+}
+
+function randomToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
 
 // No I or O, so codes never get confused with 1 or 0 when read off a TV.
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -41,11 +52,13 @@ export function originAllowed(origin, host, allowed = []) {
 }
 
 export function parseMessage(raw, maxBytes = LIMITS.maxMessageBytes) {
-  if (typeof raw !== 'string' && !Buffer.isBuffer(raw)) return { error: 'bad_json' };
-  if (Buffer.byteLength(raw) > maxBytes) return { error: 'too_big' };
+  const isText = typeof raw === 'string';
+  if (!isText && !(raw instanceof Uint8Array)) return { error: 'bad_json' };
+  const size = isText ? new TextEncoder().encode(raw).length : raw.byteLength;
+  if (size > maxBytes) return { error: 'too_big' };
   let msg;
   try {
-    msg = JSON.parse(raw.toString());
+    msg = JSON.parse(isText ? raw : new TextDecoder().decode(raw));
   } catch {
     return { error: 'bad_json' };
   }
@@ -145,7 +158,7 @@ export function createRelay({ limits = {}, now = Date.now, rng = randomInt } = {
       if (!slot) return fail(c, 'room_full');
     }
 
-    const token = rejoin ? m.token : randomBytes(16).toString('base64url');
+    const token = rejoin ? m.token : randomToken();
     room.slots.set(slot, { token, client: c, leftAt: 0 });
     room.activeAt = now();
     c.role = 'controller';

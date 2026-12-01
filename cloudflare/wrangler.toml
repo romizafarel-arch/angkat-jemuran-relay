@@ -1,0 +1,21 @@
+name = "angkat-jemuran-relay"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+
+# Halaman controller HP. /ws dan /healthz ditangani Worker, sisanya langsung dari sini.
+[assets]
+directory = "../public"
+
+# Semua room hidup di satu Durable Object, sama seperti satu proses di versi Node.
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+# Paket gratis hanya boleh Durable Object berbasis SQLite.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]
+
+[vars]
+# Alamat situs game, dipisah koma. Kosong berarti semua origin boleh.
+ALLOWED_ORIGINS = ""

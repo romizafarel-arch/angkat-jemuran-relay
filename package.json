@@ -9,9 +9,15 @@
   },
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "cf:dev": "wrangler dev -c cloudflare/wrangler.toml",
+    "cf:deploy": "wrangler deploy -c cloudflare/wrangler.toml",
+    "test:cf": "node --test --test-force-exit test/cloudflare.test.js"
   },
   "dependencies": {
     "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.170.0"
   }
 }

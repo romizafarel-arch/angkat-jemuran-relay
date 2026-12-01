@@ -19,7 +19,7 @@ Controller HP: http://192.168.1.20:8787/   Relay: ws://192.168.1.20:8787/ws
 - WebSocket: `/ws`.
 - Cek hidup: `/healthz`.
 
-Tes: `npm test` (25 tes, `node --test`).
+Tes: `npm test` (25 tes, `node --test`; tes Worker aktif lewat `npm run test:cf`).
 
 ## Tes cepat di WiFi yang sama
 
@@ -121,18 +121,40 @@ latchHeld() {
 
 Batas per IP: 30 koneksi bersamaan dan 3 room aktif. Angkanya ada di `MAX_PER_IP` (`src/server.js`) dan `roomsPerIp` (`src/relay.js`).
 
-## Deploy (belum dilakukan)
+## Deploy ke Cloudflare Workers (belum dilakukan)
 
-Belum ada deploy dan belum ada akun hosting. Login dan pembuatan akun dilakukan pemilik project. Game di Netlify memakai HTTPS, jadi relay juga harus HTTPS supaya `wss://` dan Wake Lock jalan.
+Versi Worker memakai protokol dan logika room yang sama (`src/relay.js`), dengan satu Durable Object berbasis SQLite sebagai pengganti satu proses Node. Halaman controller dilayani dari aset Worker, HTTPS dan `wss://` otomatis.
 
-File siap pakai (belum diuji dengan layanan aslinya):
+Cek dulu batas dan syarat paket gratis di halaman resmi Cloudflare. Terakhir dicek: Durable Objects tersedia di paket Workers Free, dengan batas 100.000 request per hari (pesan WebSocket masuk dihitung jauh lebih murah dari satu request). Apakah daftar akun butuh kartu tidak terkonfirmasi.
+
+Langkah (login dan membuat akun dilakukan pemilik project):
+
+1. `npx wrangler login` dan setujui di browser.
+2. Isi `ALLOWED_ORIGINS` di `cloudflare/wrangler.toml` (bagian `[vars]`), misalnya `"https://situs-game.netlify.app"`. Kosong berarti semua origin boleh.
+3. `npm run cf:deploy`. Pada deploy pertama Wrangler meminta nama subdomain `workers.dev`. Alamat hasilnya: `https://angkat-jemuran-relay.NAMA.workers.dev`.
+4. Cek `https://alamat/healthz`, lalu bangun game dengan `VITE_RELAY_URL=wss://alamat/ws`.
+
+Uji lokal tanpa akun: `npm run cf:dev` (workerd lokal, port 8787), atau `--port 8799` seperti di bawah. Tes protokol terhadap Worker yang berjalan, dengan satu origin yang diizinkan `https://angkat.netlify.app`:
+
+```
+npx wrangler dev -c cloudflare/wrangler.toml --port 8799 --ip 127.0.0.1 --var ALLOWED_ORIGINS:https://angkat.netlify.app
+$env:CF_URL='http://127.0.0.1:8799'; npm run test:cf
+```
+
+Perbedaan dengan versi Node:
+
+- Worker tidak bisa mengirim ping, jadi HP yang diam lebih dari 20 detik dikeluarkan oleh pemeriksa (terukur 27 detik). Selama itu game sudah mengabaikan input HP lewat batas 3,5 detik di `remote.js`.
+- Batas per IP memakai `CF-Connecting-IP`, yang diisi Cloudflare dan tidak bisa dipalsukan klien. `TRUST_PROXY` tidak dipakai.
+- Origin yang ditolak mendapat HTTP 403 sebelum WebSocket terbentuk.
+- Semua room di satu Durable Object. Kalau Durable Object dimulai ulang (deploy atau pemeliharaan), room hilang dan game membuat room baru.
+- Paket gratis menghentikan operasi kalau batas harian habis, dan kembali normal 00:00 UTC.
+
+## Deploy ke layanan lain (belum diuji)
+
+Render meminta verifikasi kartu pembayaran saat membuat layanan, meski paketnya $0. Konfigurasi yang sudah ada tetap bisa dipakai kalau kamu punya akses:
 
 - `Dockerfile`: image Node 22 untuk platform apa pun yang menjalankan container.
-- `fly.toml`: ganti `app` dan `ALLOWED_ORIGINS`, lalu `fly launch --no-deploy --copy-config` dan `fly deploy`.
-- `render.yaml`: Blueprint untuk Render. Render menanyakan `ALLOWED_ORIGINS` saat Blueprint dibuat.
+- `fly.toml`: ganti `app` dan `ALLOWED_ORIGINS`, lalu `fly launch --no-deploy --copy-config` dan `fly deploy`. Fly meminta kartu untuk akun baru.
+- `render.yaml`: Blueprint untuk Render. Render menanyakan `ALLOWED_ORIGINS` saat Blueprint dibuat. Paket gratis tidur setelah 15 menit tanpa lalu lintas.
 
-Catatan penting:
-
-- Room tinggal di memori satu proses. Jalankan tepat 1 instance. Kalau proses restart atau tidur, semua room hilang dan game harus membuat room baru (`onClose` di `remote.js` memberi tahu game).
-- Layanan gratis yang tidur saat sepi (misalnya paket gratis Render) membuat WebSocket putus. Untuk lomba, pakai paket yang tidak tidur. Cek harga dan batas gratis di halaman resmi saat memilih.
-- Setelah relay hidup, bangun game dengan `VITE_RELAY_URL=wss://domain-relay/ws npm run build`. Di Netlify, isi variabel itu di pengaturan build.
+Di semua platform Node, jalankan tepat 1 instance, karena room disimpan di memori satu proses.
