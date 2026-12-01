@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2B2F5A">
+  <title>Controller Angkat Jemuran!</title>
+  <link rel="stylesheet" href="/controller.css">
+</head>
+<body>
+  <main id="join" class="join">
+    <h1>Angkat Jemuran!</h1>
+    <form id="join-form" novalidate>
+      <label for="code">Kode room</label>
+      <input id="code" name="code" type="text" inputmode="text" maxlength="4"
+             autocomplete="off" autocapitalize="characters" spellcheck="false"
+             aria-describedby="join-msg">
+      <button type="submit">Gabung</button>
+    </form>
+    <p id="join-msg" class="msg" role="alert"></p>
+    <p class="hint">Kode ada di layar game. Empat huruf, tanpa O dan I.</p>
+  </main>
+
+  <main id="pad" class="pad" hidden>
+    <header class="bar">
+      <span id="slot" class="slot">P?</span>
+      <span id="status" class="status" role="status">Menghubungkan...</span>
+      <span id="room" class="room"></span>
+    </header>
+    <p id="awake" class="awake" hidden>Layar bisa mati sendiri. Matikan kunci layar otomatis dulu.</p>
+    <div class="buttons">
+      <button type="button" class="key left" data-key="left" aria-pressed="false"><span aria-hidden="true">&#9664;</span> Kiri</button>
+      <button type="button" class="key right" data-key="right" aria-pressed="false">Kanan <span aria-hidden="true">&#9654;</span></button>
+      <button type="button" class="key grab" data-key="grab" aria-pressed="false">Ambil</button>
+    </div>
+  </main>
+
+  <script type="module" src="/controller.js"></script>
+</body>
+</html>

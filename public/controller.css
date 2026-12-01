@@ -1,0 +1,136 @@
+/* Palette from the game's DESIGN.md. Pairs used: krem on navy 11.07:1, navy on krem 11.07:1, navy on kuning 7.55:1, kuning on navy 7.55:1. */
+:root {
+  --navy: #2B2F5A;
+  --krem: #F4EFE6;
+  --kuning: #F2C14E;
+  --abu: #6D7AA8;
+  --lift: 8px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--navy);
+  color: var(--krem);
+  font: 600 18px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+[hidden] { display: none !important; }
+
+.join {
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+h1 { font-size: 28px; margin: 0 0 24px; }
+
+form { display: grid; gap: 12px; }
+
+label { font-size: 16px; }
+
+input {
+  width: 100%;
+  min-width: 0;
+  font: 700 40px/1 ui-monospace, "Cascadia Mono", Menlo, monospace;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 12px;
+  min-height: 64px;
+  color: var(--navy);
+  background: var(--krem);
+  border: 3px solid var(--abu);
+  border-radius: 8px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+button {
+  font: inherit;
+  color: var(--navy);
+  background: var(--krem);
+  border: 3px solid var(--abu);
+  border-radius: 12px;
+  box-shadow: 0 var(--lift) 0 var(--abu);
+  cursor: pointer;
+}
+
+form button { min-height: 56px; font-size: 22px; margin-bottom: var(--lift); }
+
+button:focus-visible, input:focus-visible {
+  outline: 4px solid var(--kuning);
+  outline-offset: 3px;
+}
+
+.msg { color: var(--kuning); min-height: 1.3em; margin: 16px 0 0; }
+.hint { font-size: 15px; font-weight: 400; }
+
+.pad {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+}
+
+.slot {
+  min-width: 48px;
+  padding: 4px 10px;
+  text-align: center;
+  font-size: 22px;
+  color: var(--navy);
+  background: var(--kuning);
+  border-radius: 6px;
+}
+
+.status { flex: 1; }
+.room { font-family: ui-monospace, Menlo, monospace; letter-spacing: 0.15em; }
+
+.awake { margin: 0 12px 8px; font-size: 15px; font-weight: 400; }
+
+.buttons {
+  flex: 1;
+  display: grid;
+  gap: 16px;
+  padding: 8px 16px calc(16px + var(--lift));
+  grid-template: "grab grab" 1fr "left right" 1fr / 1fr 1fr;
+}
+
+@media (orientation: landscape) {
+  .buttons { grid-template: "left right grab" 1fr / 1fr 1fr 1.3fr; }
+}
+
+.key {
+  font-size: clamp(24px, 7vmin, 44px);
+  font-weight: 800;
+  min-height: 88px;
+}
+
+.left { grid-area: left; }
+.right { grid-area: right; }
+.grab { grid-area: grab; }
+
+/* Pressed changes shape too (sinks, loses its shadow), so the signal is not only color. */
+.key.on {
+  background: var(--kuning);
+  box-shadow: none;
+  transform: translateY(var(--lift));
+}
+
+/* Dashed instead of faded, so label contrast stays at 11:1 while offline. */
+.pad.offline .key { border-style: dashed; }

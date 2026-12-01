@@ -1,0 +1,17 @@
+{
+  "name": "angkat-jemuran-relay",
+  "private": true,
+  "version": "0.1.0",
+  "description": "WebSocket relay and phone controller page for Angkat Jemuran!",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  }
+}
