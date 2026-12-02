@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2B2F5A">
+  <title>Papan Skor - Angkat Jemuran!</title>
+  <link rel="stylesheet" href="/skor.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div class="brand">
+        <h1>Papan skor</h1>
+        <p class="sub">Angkat Jemuran!</p>
+      </div>
+      <nav aria-label="Tautan utama">
+        <a class="nav-link" href="/">Controller HP</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="panel search-panel" aria-labelledby="cari-judul">
+        <h2 id="cari-judul">Riwayat pemain</h2>
+        <form id="search-form" class="search-form" novalidate>
+          <div class="field">
+            <label for="nama">Nama pemain (1 sampai 6 huruf atau angka)</label>
+            <div class="search-row">
+              <input id="nama" name="nama" type="text" maxlength="6"
+                     autocomplete="off" autocapitalize="characters" spellcheck="false"
+                     placeholder="Misal: Rina" aria-describedby="search-err">
+              <button type="submit" class="btn-primary">Cari</button>
+              <button type="button" id="clear-btn" class="btn-ghost" hidden>Tutup</button>
+            </div>
+            <p id="search-err" class="msg" role="alert"></p>
+          </div>
+        </form>
+
+        <div id="player-box" class="player-box" hidden aria-live="polite">
+          <div class="player-head">
+            <h3 id="player-title"></h3>
+          </div>
+          <p id="player-state" class="state" role="status" hidden></p>
+          <div id="player-summary" class="summary-grid" hidden></div>
+          <div id="player-runs-wrap" class="runs-wrap" hidden>
+            <h4 class="runs-title">Permainan terakhir</h4>
+            <div class="table-wrap">
+              <table class="tbl runs-tbl">
+                <thead>
+                  <tr>
+                    <th scope="col">Mode</th>
+                    <th scope="col">Tim</th>
+                    <th scope="col" class="num">Skor</th>
+                    <th scope="col" class="num">Gel</th>
+                    <th scope="col">Tempat</th>
+                    <th scope="col" class="col-time">Waktu</th>
+                  </tr>
+                </thead>
+                <tbody id="player-runs"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel board-panel" aria-labelledby="papan-judul">
+        <div class="board-head">
+          <h2 id="papan-judul">20 teratas</h2>
+          <div class="controls">
+            <div class="chip-group" role="tablist" aria-label="Mode permainan">
+              <button type="button" class="chip" role="tab" data-mode="solo" aria-selected="true">Solo</button>
+              <button type="button" class="chip" role="tab" data-mode="duo" aria-selected="false">Duo</button>
+            </div>
+            <div class="chip-group" role="group" aria-label="Filter tempat">
+              <button type="button" class="chip" data-place="" aria-pressed="true">Semua</button>
+              <button type="button" class="chip" data-place="halaman" aria-pressed="false">Halaman</button>
+              <button type="button" class="chip" data-place="gang" aria-pressed="false">Gang</button>
+              <button type="button" class="chip" data-place="atap" aria-pressed="false">Atap</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="board-state" class="state" role="status" aria-live="polite">Memuat papan skor...</div>
+        <div id="board-retry-wrap" class="retry-wrap" hidden>
+          <button type="button" id="board-retry" class="btn-ghost">Coba lagi</button>
+        </div>
+
+        <div id="board-table-wrap" class="table-wrap" hidden>
+          <table class="tbl board-tbl">
+            <thead>
+              <tr>
+                <th scope="col" class="num">No</th>
+                <th scope="col">Nama</th>
+                <th scope="col" class="num">Skor</th>
+                <th scope="col" class="num">Gel</th>
+                <th scope="col">Tempat</th>
+                <th scope="col" class="num col-plays">Main</th>
+              </tr>
+            </thead>
+            <tbody id="board-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>Peringkat dihitung dari skor terbaik tiap pemain atau pasangan. Klik nama untuk melihat riwayat.</p>
+    </footer>
+  </div>
+
+  <script type="module" src="/skor.js"></script>
+</body>
+</html>

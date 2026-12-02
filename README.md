@@ -16,6 +16,7 @@ Controller HP: http://192.168.1.20:8787/   Relay: ws://192.168.1.20:8787/ws
 ```
 
 - Halaman controller: `/` (buka dengan `/?room=ABCD`, tambahan opsional `&slot=1`).
+- Halaman papan skor & riwayat pemain (versi Worker): `/skor` (tambahan opsional `?nama=RINA`).
 - WebSocket: `/ws`.
 - Cek hidup: `/healthz`.
 

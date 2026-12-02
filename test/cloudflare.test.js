@@ -41,13 +41,39 @@ function until(check, ms = 3000) {
   });
 }
 
-test('worker serves health, the controller page, and 404 elsewhere', { skip }, async () => {
+test('worker serves health, the controller page, /skor, and 404 elsewhere', { skip }, async () => {
   assert.equal((await fetch(`${base}/healthz`)).status, 200);
   const page = await fetch(`${base}/?room=ABCD`);
   assert.equal(page.status, 200);
   assert.match(await page.text(), /Kiri/);
   assert.equal((await fetch(`${base}/controller.js`)).status, 200);
+  const skor = await fetch(`${base}/skor`);
+  assert.equal(skor.status, 200);
+  assert.match(await skor.text(), /Papan skor/);
+  assert.equal((await fetch(`${base}/skor.js`)).status, 200);
+  assert.equal((await fetch(`${base}/skor.css`)).status, 200);
   assert.equal((await fetch(`${base}/ws`)).status, 426);
+});
+
+test('scoreboard API works end-to-end on the live Worker', { skip }, async () => {
+  const post = await fetch(`${base}/api/score`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: allowedOrigin },
+    body: JSON.stringify({ mode: 'solo', place: 'halaman', names: ['CFTEST'], score: 250, wave: 4 }),
+  });
+  assert.equal(post.status, 200);
+  assert.equal(post.headers.get('access-control-allow-origin'), allowedOrigin);
+  const saved = await post.json();
+  assert.equal(saved.ok, true);
+  assert.ok(saved.best >= 250);
+
+  const top = await (await fetch(`${base}/api/top?mode=solo&limit=10`)).json();
+  assert.ok(Array.isArray(top.rows) && top.rows.length >= 1);
+
+  const player = await (await fetch(`${base}/api/player?name=cftest`)).json();
+  assert.equal(player.name, 'CFTEST');
+  assert.ok(player.modes.solo.score >= 250);
+  assert.ok(player.runs.length >= 1);
 });
 
 test('same protocol as the Node relay: create, join, input, rejoin, host leaves', { skip }, async () => {
